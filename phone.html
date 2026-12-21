@@ -1,0 +1,17 @@
+<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سباق القافلة</title><style>body{text-align:center;background:#071c29;color:white;font: bold 21px Arial;padding:6vh 4vw}button{display:block;background:#57efcb;color:#071c29;width:95%;padding:22px;margin:14px auto;border:0;border-radius:22px;font:bold 26px Arial;touch-action:manipulation}button:disabled{background:#355461;color:#ddd}#buzz{height:38vh;font-size:42px}</style><h2>عين على القافلة</h2><p id="msg"></p><div id="box"></div><script>
+let last='',busy=false,version=0
+async function call(path,k,epoch){
+let v=++version;busy=true
+try{let d=await (await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:localStorage.camp,k,epoch})})).json()
+if(v!==version)return
+if(d.token)localStorage.camp=d.token
+let h=JSON.stringify(d);if(last===h)return;last=h;box.replaceChildren()
+function btn(label,fn,off,id){let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.disabled=off;b.id=id;box.append(b)}
+if(d.k<0){msg.textContent='اختار فريقك من جهاز واحد بس';d.names.forEach((n,j)=>btn(n+(d.taken[j]?' (محجوز)':''),()=>call('join',j),d.taken[j],'t'+j));return}
+msg.textContent=d.names[d.k]+(d.num?' • سؤال '+d.num:'')
+let ok=d.allowed.includes(d.k)&&d.turn<0
+btn(ok?'أنا الأول!':d.turn===d.k?'جاوب دلوقتي':d.turn>=0?'فريق تاني سبقك':d.num?'استنى السؤال الجاي':'في انتظار البداية',()=>call('buzz',null,d.epoch),!ok,'buzz')
+}catch{last='';msg.textContent='راجع اتصال الواي فاي'}finally{busy=false}}
+setInterval(()=>{if(!busy)call('status')},450);call('status')
+</script></html>
+
