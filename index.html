@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عين على القافلة | سباق الفرق</title>
+<style>body{margin:0;background:#071c29;color:white;text-align:center;font:bold 21px Arial}main{margin:9vh auto;width:min(91vw,470px)}button,input{border:0;border-radius:18px;margin:8px auto;padding:18px;font:bold 25px Arial;width:100%;box-sizing:border-box;text-align:center}button{background:#57efcb;color:#092634;cursor:pointer}button:disabled{background:#204559;color:white}small{color:#ffce76}iframe{position:fixed;inset:0;border:0;width:100%;height:100%}#buzz{height:35vh;font-size:38px}</style>
+<main><small>مجموعة رقم 2 (خليها على الله)</small><h1>عين على القافلة</h1><p id="msg">اكتب كود الجولة اللي على شاشة المقدّم</p><form id="entry"><input required inputmode="numeric" maxlength="6" id="pin" placeholder="كود الجولة" dir="ltr"><button>دخول الفريق</button></form><div id="choices"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+const prefix='camp-3la-allah-',qr='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAADS0lEQVR4nO1cW26sMAy1IdJ8gjQL6FIyO+iSru6SugNYyiygEvkcCeTKjwCt7v2gHZVh4vNBE8AaYqzjR0yRYDP6arsMgAsZXBEGV4TBFWFwRRhcEQZXxJEUgYagI+h1FEBGACnfcNnl8TbChe6giEiMQUajniIaJpQpXqCW6zkKdZUXoIg0E0BiUmDeuDQjILYA1CmNhIOtaRNc6D+KoL8tEwWzBaQTQbwG5ojPcO09sSLClzlC8x6gf70h9C8jUN8CEqS9Hq9yob0U0RCJcyAaalLXEa/IcQSRcARRDjD8PZVgsL1kEi1HDykA/hGzgJpkCgCTphp7Pd42uNDPvQbNc4I0ofiK1XR9w7d/qXKhQygCNKuMs0vgoNJcB9T5QsO3aG7K3uXB11S50I8tgiRI4LdPHduBXJCwQmOLXIrQW90intn2wF53M66ZgafCB5aHMkcYZbhFlMER3ZJwsG10PGIDyRwh9uJeo5zIEvlAkMKI8XpiPpgC9a8SQrwHjG9ctmroIGuqXOgOXgNs50JdR8z0YA4j+xSPI8rJPtOZy9ZnZgVONyXn5Ool8wZxPRsltvjtx6tcaLfskzSE0HMcRwhRaDIqU48sC9vXmAJpCJHOI8ZhCppwANQj74yy/xhyoerB11S50H04ArQeobmGVCakYGVhhR08+yylQjUs5Uo76NUl+1QDcYsoiyNotQGaqxCSdVjpynONgipU9SqUzBsZOQU1dzIbzYOvqXKhe1SxSQ/GDCvYhke+6hZRhu3Fq7TISOZRk3RKWFeEjNKJqFtaMY+xpm1woX8pormh9OBC5Dbsfu647F9ufG6+z7X3/PWIvq2lZkkYuzHYaABCoQxusuOaZfB6REH9EQbdw7DqpeyLz5mIpKUMjyxL+qYL1A4EzQ31Mx77hmO+cIg1bYQLZSgzRPkjHTOfE0+BcMQ8co4owozSnEgoJsRL7tiXTu2lfnWYNW2CC33hiGHZw5DadW6SWKqXes45orRvuohzToxkLfriLDB2fBha/16jIIto+N3zx3yRuKEOhQ+mwMkoUI97PV7lQnv1YitmX5H3xfNXGtaa7dnn8xss+n8mO8R7qlxI4YowuCIMrgiDK8LgijD8niI+AC9ciDIi8h3cAAAAAElFTkSuQmCC'
+if(location.hash==='#host'){
+window.qrImage=qr;window.prefixId=prefix;const frame=document.createElement('iframe');frame.allowFullscreen=true
+frame.onload=()=>{const doc=frame.contentDocument,s=doc.createElement('script');s.src='live.js';doc.body.append(s)}
+frame.src='Camp.html';document.body.replaceChildren(frame)
+}else{
+let peer,conn,k=-1,watch
+function fail(){clearTimeout(watch);choices.replaceChildren();entry.hidden=false;msg.textContent='الاتصال اتقطع أو الكود غير صحيح. راجع الكود وحاول تاني.'}
+function button(label,fn,disabled,id){let b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.id=id;b.onclick=()=>{b.disabled=true;fn()};choices.append(b)}
+entry.onsubmit=e=>{
+e.preventDefault();let code=pin.value.trim().replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n));if(!/^\d{6}$/.test(code)){msg.textContent='اكتب ٦ أرقام';return}
+if(!window.Peer){msg.textContent='راجع الإنترنت وأعد تحميل الصفحة';return}
+if(peer)peer.destroy();entry.hidden=true;msg.textContent='جاري الاتصال بالمقدّم…'
+let p=peer=new Peer();watch=setTimeout(fail,18000)
+p.on('error',()=>{if(peer===p)fail()})
+p.on('open',()=>{let c=conn=p.connect(prefix+code,{reliable:true})
+c.on('close',()=>{if(c===conn)fail()});c.on('error',fail)
+c.on('data',d=>{
+if(c!==conn)return;clearTimeout(watch);entry.hidden=true;choices.replaceChildren();k=d.k
+if(k<0){msg.textContent='اختار فريقك من جهاز واحد بس';d.names.forEach((n,j)=>button(n+(d.taken[j]?' (محجوز)':''),()=>c.send({join:j}),d.taken[j],'t'+j));return}
+msg.textContent=d.names[k]+(d.num?' • سؤال '+d.num:'')
+let ok=d.allowed.includes(k)
+button(ok?'أنا الأول!':d.turn===k?'جاوب دلوقتي':d.turn>=0?'فريق تاني سبقك':d.num?'استنى السؤال الجاي':'في انتظار البداية',()=>c.send({buzz:d.seq}),!ok,'buzz')
+})})}
+}
+</script></html>
